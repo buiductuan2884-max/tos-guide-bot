@@ -1,8 +1,14 @@
-# Viet hoa Tavern of Spear v0.39f: tim game, tai ban moi nhat, chep de ban cu. File save khong bi dung toi.
-# Chay:  irm https://github.com/buiductuan2884-max/tos-viet-hoa/releases/latest/download/cai.ps1 | iex
+# Guide Bot cho Tavern of Spear v0.39f, kem ban Viet hoa: tim game, hoi tung phan, tai ban moi nhat, chep de ban cu.
+# File save khong bi dung toi.
+# Chay:  irm https://github.com/buiductuan2884-max/tos-guide-bot/releases/latest/download/cai.ps1 | iex
 # Chu khong dau vi PowerShell 5.1 co the doc nham bang ma khi tai ve.
 & {
-    $Url = 'https://github.com/buiductuan2884-max/tos-viet-hoa/releases/latest/download/VietHoa.zip'
+    $Url = 'https://github.com/buiductuan2884-max/tos-guide-bot/releases/latest/download'
+    # Main: file chac chan co trong goi, cung la dau hieu game da cai phan do. Ver: noi ghi so ban.
+    $parts = @(
+        @{ Name = 'Guide Bot'; Zip = 'GuideBot.zip'; Main = 'zz_guide_bot.rpy'; Ver = 'guide_version.txt' }
+        @{ Name = 'ban Viet hoa'; Zip = 'VietHoa.zip'; Main = 'tl\Vietnamese\vietnamese_bundle.rpy'; Ver = 'tl\Vietnamese\version.txt' }
+    )
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'   # thanh tien trinh lam PowerShell 5.1 tai rat cham
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072   # TLS 1.2
@@ -51,40 +57,49 @@
         if ((Get-Item -LiteralPath "$dir\game\archive.rpa").Length -ne 798554678 -and
             -not (Ask 'Ban game nay khong phai v0.39f, cai vao co the bi loi. Van tiep tuc?')) { return }
 
-        if (-not (Ask 'Tai ban Viet hoa moi nhat?')) { Write-Host 'Da thoat, chua tai gi.'; return }
-        Write-Host 'Dang tai...'
         New-Item -ItemType Directory $tmp | Out-Null
-        Invoke-WebRequest $Url -OutFile "$tmp\v.zip" -UseBasicParsing
-        Expand-Archive -LiteralPath "$tmp\v.zip" -DestinationPath "$tmp\v"
-        $src = "$tmp\v\game"
-        if (-not (Test-Path -LiteralPath "$src\tl\Vietnamese\vietnamese_bundle.rpy")) { throw 'File tai ve thieu ban dich.' }
+        $done = @()
+        foreach ($p in $parts) {
+            Write-Host ''
+            if (-not (Ask "Tai $($p.Name) moi nhat?")) { continue }
+            Write-Host 'Dang tai...'
+            $x = "$tmp\$($p.Zip -replace '\.zip$')"
+            Invoke-WebRequest "$Url/$($p.Zip)" -OutFile "$x.zip" -UseBasicParsing
+            Expand-Archive -LiteralPath "$x.zip" -DestinationPath $x
+            $src = "$x\game"
+            if (-not (Test-Path -LiteralPath "$src\$($p.Main)")) { throw "File tai ve cua $($p.Name) bi thieu." }
 
-        $new = Get-Content -LiteralPath "$tmp\v\version.txt" -TotalCount 1
-        $verFile = "$dir\game\tl\Vietnamese\version.txt"
-        if (Test-Path -LiteralPath "$dir\game\tl\Vietnamese") {
-            $old = if (Test-Path -LiteralPath $verFile) { Get-Content -LiteralPath $verFile -TotalCount 1 } else { 'khong ro so' }
-            Write-Host "Game da co ban Viet hoa: $old. Ban vua tai: $new. Save va cac mod khac giu nguyen."
-            if (-not (Ask 'Ghi de ban Viet hoa hien tai?')) { Write-Host 'Da thoat, giu nguyen ban cu.'; return }
-        }
+            $new = Get-Content -LiteralPath "$x\version.txt" -TotalCount 1
+            $verFile = "$dir\game\$($p.Ver)"
+            if (Test-Path -LiteralPath "$dir\game\$($p.Main)") {
+                $old = if (Test-Path -LiteralPath $verFile) { Get-Content -LiteralPath $verFile -TotalCount 1 } else { 'khong ro so' }
+                Write-Host "Game da co $($p.Name): $old. Ban vua tai: $new."
+                if (-not (Ask "Ghi de $($p.Name) hien tai?")) { Write-Host 'Giu nguyen ban cu.'; continue }
+            }
 
-        # Lan dau cai: giu file goc cua game, cung cho voi bo cai 1.3
-        $bak = "$dir\VietHoa_Backup\files\game\tl\None"
-        if (-not (Test-Path -LiteralPath "$dir\game\zz_vietnamese.rpy") -and -not (Test-Path -LiteralPath $bak)) {
-            New-Item -ItemType Directory -Force $bak | Out-Null
-            Get-ChildItem -LiteralPath "$dir\game\tl\None" -File -ErrorAction SilentlyContinue | Copy-Item -Destination $bak
-        }
+            # Lan dau cai Viet hoa: giu file goc cua game, cung cho voi bo cai 1.3
+            $bak = "$dir\VietHoa_Backup\files\game\tl\None"
+            if ((Test-Path -LiteralPath "$src\tl\None") -and -not (Test-Path -LiteralPath "$dir\game\zz_vietnamese.rpy") -and -not (Test-Path -LiteralPath $bak)) {
+                New-Item -ItemType Directory -Force $bak | Out-Null
+                Get-ChildItem -LiteralPath "$dir\game\tl\None" -File -ErrorAction SilentlyContinue | Copy-Item -Destination $bak
+            }
 
-        foreach ($f in Get-ChildItem -LiteralPath $src -Recurse -File) {
-            $to = "$dir\game" + $f.FullName.Substring($src.Length)
-            New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
-            Copy-Item -LiteralPath $f.FullName -Destination $to -Force
-            if ($to -match '\.rpym?$' -and (Test-Path -LiteralPath "${to}c")) { Remove-Item -LiteralPath "${to}c" -Force }   # ban da bien dich cua file cu
+            foreach ($f in Get-ChildItem -LiteralPath $src -Recurse -File) {
+                $to = "$dir\game" + $f.FullName.Substring($src.Length)
+                New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
+                Copy-Item -LiteralPath $f.FullName -Destination $to -Force
+                if ($to -match '\.rpym?$' -and (Test-Path -LiteralPath "${to}c")) { Remove-Item -LiteralPath "${to}c" -Force }   # ban da bien dich cua file cu
+            }
+            Set-Content -LiteralPath $verFile $new
+            Write-Host "Da cai $($p.Name) $new." -ForegroundColor Green
+            $done += $p.Name
         }
-        Set-Content -LiteralPath $verFile $new
-        Write-Host "XONG. Da cai ban Viet hoa $new. Mo game len choi, lan dau mo hoi lau." -ForegroundColor Green
+        Write-Host ''
+        if ($done) { Write-Host "XONG: $($done -join ', '). Mo game len choi, lan dau mo hoi lau." -ForegroundColor Green }
+        else { Write-Host 'Khong cai gi them, game giu nguyen.' }
     }
     catch {
-        Write-Host "CHUA CAI DUOC: $($_.Exception.Message)" -ForegroundColor Red
+        Write-Host "CHUA CAI DUOC $($p.Name): $($_.Exception.Message)" -ForegroundColor Red
         Write-Host 'Kiem tra mang, tat game, roi chay lai dong lenh. Chay lai bao nhieu lan cung duoc.'
     }
     finally { if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force } }
