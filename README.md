@@ -22,6 +22,8 @@ Có bản mới thì chạy lại đúng dòng đó. Muốn biết lệnh làm g
 
 Tải `VietHoa.zip` ở mục [Releases](https://github.com/buiductuan2884-max/tos-viet-hoa/releases/latest), giải nén, chép thư mục `game` đè lên thư mục `game` trong chỗ cài game.
 
+Nếu đang có bản Việt hoá cũ, xoá ba file này trong thư mục `game` trước khi chép, không thì lần mở đầu game đứng vài phút: `zz_vietnamese.rpyc`, `tl/Vietnamese/fonts.rpyc`, `tl/Vietnamese/vietnamese_bundle.rpyc`.
+
 ## Đổi về tiếng Anh
 
 Trong game: Tùy chỉnh (Preferences) > Ngôn ngữ (Language) > English.
