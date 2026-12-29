@@ -16,7 +16,7 @@ irm https://github.com/buiductuan2884-max/tos-guide-bot/releases/latest/download
 
 Lệnh tự tìm thư mục game rồi hỏi `y/n` cho Guide Bot, sau đó cho bản Việt hoá. Bạn cài một trong hai hay cả hai đều được. Phần nào đã có trong game thì nó hỏi thêm có ghi đè không. Save và các mod khác giữ nguyên.
 
-Có bản mới thì chạy lại đúng dòng đó. Muốn biết lệnh làm gì, đọc [cai.ps1](cai.ps1).
+Có bản mới thì chạy lại đúng dòng đó. Từ Guide Bot 0.4, menu chính tự báo khi Guide Bot hoặc bản Việt hoá có bản mới, bấm vào là chép sẵn lệnh. Muốn biết lệnh làm gì, đọc [cai.ps1](cai.ps1).
 
 ## Dùng Guide Bot
 
@@ -25,6 +25,7 @@ Vào menu > Guide Bot để bật tắt bot và chỉnh cách hiện lời nhắ
 - Bot chỉ nhắc, không bấm thay bạn. Lời nhắc luôn là tiếng Việt, kể cả khi game để tiếng Anh.
 - Gợi ý khi kẹt: sau 1 hoặc 2 ngày trong game không có gì mới, bot hỏi bạn có muốn gợi ý bước tiếp theo không.
 - Mở gallery (mặc định tắt): bật lên thì cảnh chưa mở hiện tên nhân vật và bị phủ sương, bấm vào thì game hỏi lại rồi mới cho xem.
+- Báo bản mới: mỗi lần mở game, bot tải một file nhỏ ghi số bản từ GitHub, không gửi thông tin của bạn. Không muốn thì tắt ở đây.
 
 Đây là bản thử, còn thiếu:
 
